@@ -1,0 +1,106 @@
+ * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        #loading {
+            color: white;
+            text-align: center;
+            font-size: 1.5em;
+            margin-top: 50px;
+        }
+
+        .weather-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .weather-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            align-items: center;
+            transition: transform 0.3s ease;
+        }
+
+        .weather-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .weather-item {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .weather-item-label {
+            font-size: 0.85em;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .weather-item-value {
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .date {
+            font-size: 1.2em;
+            color: #667eea;
+            font-weight: bold;
+            text-transform: capitalize;
+        }
+
+        .temp-max {
+            color: #e74c3c;
+        }
+
+        .temp-min {
+            color: #3498db;
+        }
+
+        .humidity {
+            color: #3498db;
+        }
+
+        .icon {
+            font-size: 1.5em;
+            margin-right: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .weather-card {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            h1 {
+                font-size: 1.8em;
+            }
+        }

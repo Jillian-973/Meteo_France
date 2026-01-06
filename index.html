@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Application MÉTÉO</h1>
+    </header>
+
+    <main>
+      <section class="search">
+        <input type="text" placeholder="Rechercher une ville..." />
+        <ul class="results"></ul>
+      </section>
+
+      <section class="weather">
+        <h2>Ville sélectionnée</h2>
+        <div class="weather-card"></div>
+      </section>
+
+      <section class="favorites">
+        <h3>⭐ Favoris</h3>
+        <ul></ul>
+      </section>
+
+
+       <div class="container">
+        <h1>🌤️ Prévisions météo - <span class="city-name"></span> (7 jours)</h1>
+        <div id="loading">Chargement des données météo...</div>
+        <div id="weather-list" class="weather-list"></div>
+    </div>
+    </main>
+
+  </body>
+  <script src="app.js"></script>
+</html>
