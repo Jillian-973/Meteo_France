@@ -6,6 +6,28 @@ const forecastSection = document.querySelector(".forecast");
 
 let allCities = []; // stocke temporairement les résultats de l'API pour filtrage visuel
 
+// Icônes au trait (tracés lucide), une seule famille pour toute l'app
+const CLOUD = '<path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/>';
+const ICONS = {
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+  "cloud-sun": '<path d="M12 2v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="M20 12h2"/><path d="m19.07 4.93-1.41 1.41"/><path d="M15.947 12.65a4 4 0 0 0-5.925-4.128"/><path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z"/>',
+  cloud: '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>',
+  fog: CLOUD + '<path d="M16 17H7"/><path d="M17 21H9"/>',
+  rain: CLOUD + '<path d="M16 14v6"/><path d="M8 14v6"/><path d="M12 16v6"/>',
+  showers: CLOUD + '<path d="M8 19v1"/><path d="M8 14v1"/><path d="M16 19v1"/><path d="M16 14v1"/><path d="M12 21v1"/><path d="M12 16v1"/>',
+  snow: '<path d="M2 12h20"/><path d="M12 2v20"/><path d="m20 16-4-4 4-4"/><path d="m4 8 4 4-4 4"/><path d="m16 4-4 4-4-4"/><path d="m8 20 4-4 4 4"/>',
+  storm: '<path d="M6 16.326A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 .5 8.973"/><path d="m13 12-3 5h4l-3 5"/>',
+  droplet: '<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>',
+  star: '<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/>',
+  x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+};
+
+function icon(name, size = 16, stroke = 1.5) {
+  return `<svg class="icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
+}
+
+const SAVED_LABEL = `${icon("star")}<span>Dans vos favoris</span>`;
+
 // Petite protection contre l'injection HTML dans les textes venant des API
 function escapeHtml(text) {
   return String(text).replace(/[&<>"']/g, (c) => ({
@@ -97,15 +119,16 @@ async function loadWeather(city) {
     cityName.textContent = `à ${city.properties.city || city.properties.label}`;
     fetchWeather(city);
 
+    const condition = getWeatherCondition(current.weathercode);
     weatherSection.dataset.sky = getSky(current.weathercode);
     weatherCard.innerHTML = `
       <div class="current">
         <div class="current-place">
           <h3>${escapeHtml(city.properties.label)}</h3>
-          <button id="save-fav" type="button">☆ Ajouter aux favoris</button>
+          <button id="save-fav" type="button">${icon("star")}<span>Ajouter aux favoris</span></button>
         </div>
         <p class="current-temp">${Math.round(current.temperature)}<sup>°C</sup></p>
-        <p class="current-meta">${getWeatherCondition(current.weathercode)}</p>
+        <p class="current-meta">${icon(condition.icon, 56, 1.25)}<span>${condition.label}</span></p>
         <dl class="current-facts">
           <div><dt>Vent</dt><dd>${current.windspeed} km/h</dd></div>
           <div><dt>Altitude</dt><dd>${Math.round(data.elevation)} m</dd></div>
@@ -117,7 +140,7 @@ async function loadWeather(city) {
     const saveBtn = document.getElementById("save-fav");
     const favs = JSON.parse(localStorage.getItem("favorites")) || [];
     if (favs.some((fav) => fav.properties.label === city.properties.label)) {
-      saveBtn.textContent = "★ Dans vos favoris";
+      saveBtn.innerHTML = SAVED_LABEL;
       saveBtn.disabled = true;
     }
     saveBtn.addEventListener("click", () => {
@@ -142,7 +165,7 @@ function saveFavorite(city) {
     renderFavorites();
   }
   if (btn) {
-    btn.textContent = "★ Dans vos favoris";
+    btn.innerHTML = SAVED_LABEL;
     btn.disabled = true;
   }
 }
@@ -161,7 +184,7 @@ function renderFavorites() {
 
     const removeBtn = document.createElement("button");
     removeBtn.type = "button";
-    removeBtn.textContent = "×";
+    removeBtn.innerHTML = icon("x");
     removeBtn.setAttribute("aria-label", `Retirer ${city.properties.label} des favoris`);
     removeBtn.addEventListener("click", (e) => {
       e.stopPropagation(); // ne pas recharger la météo en supprimant
@@ -193,14 +216,20 @@ document.addEventListener("DOMContentLoaded", () => {
 
 // Fonction pour obtenir la condition météo en français
 function getWeatherCondition(code) {
-  if (code === 0) return "☀️ Ensoleillé";
-  if (code <= 3) return "⛅ Partiellement nuageux";
-  if (code <= 48) return "🌫️ Brouillard";
-  if (code <= 67) return "🌧️ Pluie";
-  if (code <= 77) return "❄️ Neige";
-  if (code <= 82) return "🌦️ Averses";
-  if (code <= 99) return "⛈️ Orage";
-  return "☁️ Nuageux";
+  if (code === 0) return { label: "Ensoleillé", icon: "sun" };
+  if (code <= 2) return { label: "Éclaircies", icon: "cloud-sun" };
+  if (code === 3) return { label: "Couvert", icon: "cloud" };
+  if (code <= 48) return { label: "Brouillard", icon: "fog" };
+  if (code <= 67) return { label: "Pluie", icon: "rain" };
+  if (code <= 77) return { label: "Neige", icon: "snow" };
+  if (code <= 82) return { label: "Averses", icon: "showers" };
+  if (code <= 86) return { label: "Neige", icon: "snow" };
+  if (code <= 99) return { label: "Orage", icon: "storm" };
+  return { label: "Nuageux", icon: "cloud" };
+}
+
+function conditionHtml(condition) {
+  return `<span class="cond">${icon(condition.icon)}${condition.label}</span>`;
 }
 
 // Fonction pour traiter les données météo
@@ -257,9 +286,9 @@ function displayWeather(weatherList) {
         ${i === 0 ? "Aujourd'hui" : day.weekday}
         <small>${day.dayMonth}</small>
       </div>
-      <div class="day-cond"><small>Matin</small>${day.conditionMatin}</div>
-      <div class="day-cond"><small>Soir</small>${day.conditionSoir}</div>
-      <div class="day-humidity" title="Humidité moyenne">💧 ${Math.round(day.humidity)}%</div>
+      <div class="day-cond"><small>Matin</small>${conditionHtml(day.conditionMatin)}</div>
+      <div class="day-cond"><small>Soir</small>${conditionHtml(day.conditionSoir)}</div>
+      <div class="day-humidity" title="Humidité moyenne">${icon("droplet")}${Math.round(day.humidity)} %</div>
       <div class="range" aria-label="Minimum ${day.tempMin}°C, maximum ${day.tempMax}°C">
         <span class="temp-min">${Math.round(day.tempMin)}°</span>
         <span class="range-track"><span class="range-fill" style="left:${left}%;width:${Math.max(width, 2)}%"></span></span>
