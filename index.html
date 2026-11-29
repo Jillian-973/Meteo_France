@@ -1,40 +1,61 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Document</title>
+    <title>Météo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <header>
-      <h1>Application MÉTÉO</h1>
-    </header>
+    <div class="app">
+      <aside class="sidebar">
+        <header class="brand">
+          <h1>Météo</h1>
+          <p>Le temps qu'il fait, ville par ville.</p>
+        </header>
 
-    <main>
-      <section class="search">
-        <input type="text" placeholder="Rechercher une ville..." />
-        <ul class="results"></ul>
-      </section>
+        <section class="search">
+          <label for="city-search" class="visually-hidden">Rechercher une ville</label>
+          <input
+            id="city-search"
+            type="search"
+            placeholder="Rechercher une ville…"
+            autocomplete="off"
+          />
+          <ul class="results"></ul>
+        </section>
 
-      <section class="weather">
-        <h2>Ville sélectionnée</h2>
-        <div class="weather-card"></div>
-      </section>
+        <section class="favorites">
+          <h2>Favoris</h2>
+          <ul></ul>
+          <p class="favorites-empty">Ajoutez une ville pour la retrouver ici.</p>
+        </section>
+      </aside>
 
-      <section class="favorites">
-        <h3>⭐ Favoris</h3>
-        <ul></ul>
-      </section>
+      <main class="content">
+        <section class="weather" data-sky="idle">
+          <div class="weather-card">
+            <p class="weather-empty">
+              Cherchez une ville pour afficher la météo du moment et les
+              prévisions de la semaine.
+            </p>
+          </div>
+        </section>
 
-
-       <div class="container">
-        <h1>🌤️ Prévisions météo - <span class="city-name"></span> (7 jours)</h1>
-        <div id="loading">Chargement des données météo...</div>
-        <div id="weather-list" class="weather-list"></div>
+        <section class="forecast" hidden>
+          <h2>Les 7 prochains jours <span class="city-name"></span></h2>
+          <div id="loading">Chargement des prévisions…</div>
+          <div id="weather-list" class="weather-list"></div>
+        </section>
+      </main>
     </div>
-    </main>
 
+    <script src="app.js"></script>
   </body>
-  <script src="app.js"></script>
 </html>

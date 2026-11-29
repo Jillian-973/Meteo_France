@@ -1,0 +1,21 @@
+# Systèmes d'exploitation
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Éditeurs
+.vscode/
+.idea/
+*.swp
+
+# Claude Code : réglages locaux propres à chaque poste
+.claude/settings.local.json
+
+# Dépendances et builds (si le projet en ajoute plus tard)
+node_modules/
+dist/
+
+# Logs et variables d'environnement
+*.log
+.env
+.env.*
