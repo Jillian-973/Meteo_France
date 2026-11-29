@@ -107,6 +107,11 @@ button {
   color: var(--ink);
 }
 
+/* Croix native pour effacer la recherche : curseur main au survol */
+.search input::-webkit-search-cancel-button {
+  cursor: pointer;
+}
+
 .search input:focus {
   outline: none;
   border-color: var(--sky);
