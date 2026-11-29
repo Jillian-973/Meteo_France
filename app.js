@@ -114,7 +114,13 @@ async function loadWeather(city) {
       </div>
     `;
 
-    document.getElementById("save-fav").addEventListener("click", () => {
+    const saveBtn = document.getElementById("save-fav");
+    const favs = JSON.parse(localStorage.getItem("favorites")) || [];
+    if (favs.some((fav) => fav.properties.label === city.properties.label)) {
+      saveBtn.textContent = "★ Dans vos favoris";
+      saveBtn.disabled = true;
+    }
+    saveBtn.addEventListener("click", () => {
       saveFavorite(city);
     });
   } catch (err) {
@@ -175,7 +181,15 @@ function renderFavorites() {
 }
 
 // 5️⃣ Initialisation au chargement
-document.addEventListener("DOMContentLoaded", renderFavorites);
+document.addEventListener("DOMContentLoaded", () => {
+  renderFavorites();
+
+  // Affiche directement la météo du premier favori, s'il y en a un
+  const favs = JSON.parse(localStorage.getItem("favorites")) || [];
+  if (favs.length > 0) {
+    loadWeather(favs[0]);
+  }
+});
 
 // Fonction pour obtenir la condition météo en français
 function getWeatherCondition(code) {
